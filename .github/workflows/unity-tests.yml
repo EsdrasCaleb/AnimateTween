@@ -6,8 +6,9 @@ on:
   pull_request:
     branches: [ "main" ]
 
+# CORREÇÃO 1: A versão do Unity agora corresponde à do seu package.json.
 env:
-  UNITY_VERSION: 2022.3.10f1
+  UNITY_VERSION: 2021.3.0f1 # Use a versão exata, incluindo o 'f1' se aplicável.
 
 jobs:
   test:
@@ -27,14 +28,17 @@ jobs:
           mkdir test-project/Assets
           mkdir test-project/Packages
           mkdir test-project/ProjectSettings
-          echo '{ "dependencies": { "com.esdrascaleb.animatween": "file:../" } }' > test-project/Packages/manifest.json
+          # CORREÇÃO 2: Usa o caminho absoluto para o seu pacote.
+          # CORREÇÃO 3: Adiciona a dependência do TextMeshPro ao projeto de teste.
+          echo '{ "dependencies": { "com.esdrascaleb.animatween": "file:${{ github.workspace }}", "com.unity.textmeshpro": "3.0.6" } }' > test-project/Packages/manifest.json
           echo "projectVersion: ${UNITY_VERSION}" > test-project/ProjectSettings/ProjectVersion.txt
-
+      
       - name: Cache Unity Library
         uses: actions/cache@v4
         with:
           path: test-project/Library
-          key: Library-${{ hashFiles('Packages/packages-lock.json') }}
+          # A chave de cache deve ser baseada no manifest.json do projeto de teste.
+          key: Library-${{ hashFiles('test-project/Packages/manifest.json') }}
           restore-keys: |
             Library-
 
@@ -48,7 +52,7 @@ jobs:
           projectPath: test-project
           unityVersion: ${{ env.UNITY_VERSION }}
           testMode: all
-
+          
       - name: Upload test results
         uses: actions/upload-artifact@v4
         if: always()
