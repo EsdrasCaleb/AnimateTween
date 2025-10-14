@@ -28,8 +28,6 @@ jobs:
           mkdir test-project/Assets
           mkdir test-project/Packages
           mkdir test-project/ProjectSettings
-          # CORREÇÃO 2: Usa o caminho absoluto para o seu pacote.
-          # CORREÇÃO 3: Adiciona a dependência do TextMeshPro ao projeto de teste.
           echo '{ "dependencies": { "com.esdrascaleb.animatween": "file:${{ github.workspace }}", "com.unity.textmeshpro": "3.0.6" } }' > test-project/Packages/manifest.json
           echo "projectVersion: ${UNITY_VERSION}" > test-project/ProjectSettings/ProjectVersion.txt
       
@@ -52,6 +50,14 @@ jobs:
           projectPath: test-project
           unityVersion: ${{ env.UNITY_VERSION }}
           testMode: all
+          
+      - name: Return license
+        uses: game-ci/unity-return-license@v2
+        # 'if: always()' garante que este passo é executado mesmo se os testes falharem.
+        if: always()
+        with:
+          unity-username: ${{ secrets.UNITY_EMAIL }}
+          unity-password: ${{ secrets.UNITY_PASSWORD }}
           
       - name: Upload test results
         uses: actions/upload-artifact@v4
